@@ -1,0 +1,53 @@
+# Replica configuration
+replicaCount: 1
+
+# Image configuration
+image:
+  repository: todo-backend
+  tag: latest
+  # CRITICAL: Must be Never for local Minikube images
+  pullPolicy: Never
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 8000
+  targetPort: 8000
+
+# Ingress configuration (disabled for backend - routed via frontend ingress)
+ingress:
+  enabled: false
+  className: nginx
+  annotations:
+    # Rewrite /api/* to /* for backend
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  hosts:
+    - host: todo.local
+      paths:
+        - path: /api(/|$)(.*)
+          pathType: ImplementationSpecific
+
+# Resource limits
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# ConfigMap values
+config:
+  databaseUrl: "sqlite:///./todo_app.db"
+  environment: "production"
+  logLevel: "info"
+  corsOrigins: "http://todo.local,http://localhost:3000"
+
+# Secret reference (created manually, not via Helm)
+secret:
+  name: todo-secrets
+
+# Pod configuration
+nodeSelector: {}
+tolerations: []
+affinity: {}

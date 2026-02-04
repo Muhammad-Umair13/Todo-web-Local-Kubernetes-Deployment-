@@ -1,0 +1,52 @@
+# Replica configuration
+replicaCount: 1
+
+# Image configuration
+image:
+  repository: todo-frontend
+  tag: latest
+  # CRITICAL: Must be Never for local Minikube images
+  pullPolicy: Never
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: todo.local
+      paths:
+        - path: /api
+          pathType: Prefix
+          serviceName: todo-backend
+          servicePort: 8000
+        - path: /
+          pathType: Prefix
+          serviceName: todo-frontend
+          servicePort: 3000
+
+# Resource limits
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# ConfigMap values
+configMap:
+  # Uses Kubernetes cluster DNS to reach backend service
+  # Format: http://<service-name>.<namespace>.svc.cluster.local:<port>
+  NEXT_PUBLIC_API_URL: "http://todo-backend.todo-app.svc.cluster.local:8000"
+
+# Pod configuration
+nodeSelector: {}
+tolerations: []
+affinity: {}
