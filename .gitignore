@@ -241,3 +241,12 @@ LPT6
 LPT7
 LPT8
 LPT9
+
+# =============================================================================
+# Security - Secrets and sensitive files (CRITICAL)
+# =============================================================================
+*secrets*.yaml
+values-production.yaml
+*.bat
+.env
+.env.local
