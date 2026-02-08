@@ -36,12 +36,26 @@ resources:
     cpu: 100m
     memory: 128Mi
 
-# ConfigMap values
+# ConfigMap values (non-sensitive configuration)
 config:
-  databaseUrl: "sqlite:///./todo_app.db"
+  # Database - use PostgreSQL for production
+  databaseUrl: "postgresql://postgres:postgres@postgres-service.todo-app.svc.cluster.local:5432/todo_db"
+
+  # Application settings
+  appName: "todo-api"
   environment: "production"
-  logLevel: "info"
+  logLevel: "INFO"
+
+  # CORS origins (update with your actual domain)
   corsOrigins: "http://todo.local,http://localhost:3000"
+
+  # JWT settings (non-sensitive)
+  jwtAlgorithm: "HS256"
+  jwtAudience: "todo-api"
+  jwtIssuer: "better-auth"
+
+  # Gemini model configuration (non-sensitive)
+  geminiModel: "gemini-2.0-flash"
 
 # Secret reference (created manually, not via Helm)
 secret:

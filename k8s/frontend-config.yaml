@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-frontend-config
+  labels:
+    app: todo-frontend
+    tier: frontend
+data:
+  # Frontend connects to backend using Kubernetes service DNS
+  api-url: "http://todo-backend:8000"

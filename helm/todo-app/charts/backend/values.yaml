@@ -1,0 +1,45 @@
+replicaCount: 2
+
+image:
+  repository: todo_backend
+  tag: latest
+  pullPolicy: Never
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "250m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+config:
+  jwtAlgorithm: "HS256"
+  jwtAudience: "todo-api"
+  jwtIssuer: "better-auth"
+  corsOrigins: "http://localhost:3000,http://todo-frontend:3000"
+  environment: "production"
+  geminiModel: "gemini-2.5-flash"
+  appName: "todo-api"
+  logLevel: "INFO"
+
+secrets:
+  databaseUrl: "postgresql://user:password@host:5432/database"
+  jwtSecret: "change-me-in-production"
+  geminiApiKey: "change-me-in-production"
+
+probes:
+  liveness:
+    initialDelaySeconds: 90
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 6
+  readiness:
+    initialDelaySeconds: 60
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 6

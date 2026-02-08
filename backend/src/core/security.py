@@ -172,13 +172,23 @@ async def http_exception_handler(request: Request, exc: HTTPException) -> JSONRe
     Returns:
         JSONResponse with formatted error
     """
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={
+    # If detail is already a dict (structured error), use it directly
+    if isinstance(exc.detail, dict):
+        content = exc.detail
+        # Ensure status_code is included
+        if "status_code" not in content:
+            content["status_code"] = exc.status_code
+    else:
+        # If detail is a string, wrap it in error format
+        content = {
             "error": "http_error",
             "message": str(exc.detail) if exc.detail else "An error occurred",
             "status_code": exc.status_code
-        },
+        }
+    
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=content,
         headers=exc.headers
     )
 

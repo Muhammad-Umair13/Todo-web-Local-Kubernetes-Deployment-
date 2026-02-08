@@ -1,0 +1,94 @@
+# Global values shared across all subcharts
+global:
+  environment: production
+  imagePullPolicy: Never  # Use local images from Minikube
+
+# Backend subchart values
+backend:
+  enabled: true
+  replicaCount: 2
+
+  image:
+    repository: todo_backend
+    tag: latest
+    pullPolicy: Never
+
+  service:
+    type: ClusterIP
+    port: 8000
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "500m"
+
+  config:
+    jwtAlgorithm: "HS256"
+    jwtAudience: "todo-api"
+    jwtIssuer: "better-auth"
+    corsOrigins: "http://localhost:3000,http://todo-frontend:3000"
+    environment: "production"
+    geminiModel: "gemini-2.5-flash"
+    appName: "todo-api"
+    logLevel: "INFO"
+
+  secrets:
+    # These should be provided via --set flags or separate values file
+    # Never commit real secrets to version control
+    databaseUrl: "postgresql://user:password@host:5432/database"
+    jwtSecret: "change-me-in-production"
+    geminiApiKey: "change-me-in-production"
+
+  probes:
+    liveness:
+      initialDelaySeconds: 90
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 6
+    readiness:
+      initialDelaySeconds: 60
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 6
+
+# Frontend subchart values
+frontend:
+  enabled: true
+  replicaCount: 2
+
+  image:
+    repository: todo-frontend
+    tag: latest
+    pullPolicy: Never
+
+  service:
+    type: NodePort
+    port: 3000
+    nodePort: 30080
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "200m"
+
+  config:
+    # Frontend will connect to backend using Kubernetes service DNS
+    apiUrl: "http://todo-backend:8000"
+
+  probes:
+    liveness:
+      initialDelaySeconds: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+    readiness:
+      initialDelaySeconds: 10
+      periodSeconds: 5
+      timeoutSeconds: 3
+      failureThreshold: 3

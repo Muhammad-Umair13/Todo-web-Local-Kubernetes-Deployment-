@@ -10,3 +10,5 @@ pytest
 httpx
 pydantic-settings
 loguru
+google-genai
+python-dotenv

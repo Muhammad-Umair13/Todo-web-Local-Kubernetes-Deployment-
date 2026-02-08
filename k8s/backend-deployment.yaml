@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-backend
+  labels:
+    app: todo-backend
+    tier: backend
+    version: v1.0.0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: todo-backend
+      tier: backend
+  template:
+    metadata:
+      labels:
+        app: todo-backend
+        tier: backend
+        version: v1.0.0
+    spec:
+      containers:
+      - name: backend
+        image: todo_backend:latest
+        imagePullPolicy: Never  # Use local image from Minikube
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: todo-backend-secrets
+              key: database-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: todo-backend-secrets
+              key: jwt-secret
+        - name: JWT_ALGORITHM
+          valueFrom:
+            configMapKeyRef:
+              name: todo-backend-config
+              key: jwt-algorithm
+        - name: JWT_AUDIENCE
+          valueFrom:
+            configMapKeyRef:
+              name: todo-backend-config
+              key: jwt-audience
+        - name: JWT_ISSUER
+          valueFrom:
+            configMapKeyRef:
+              name: todo-backend-config
+              key: jwt-issuer
+        - name: CORS_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: todo-backend-config
+              key: cors-origins
+        - name: ENVIRONMENT
+          valueFrom:
+            configMapKeyRef:
+              name: todo-backend-config
+              key: environment
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: todo-backend-secrets
+              key: gemini-api-key
+        - name: GEMINI_MODEL
+          valueFrom:
+            configMapKeyRef:
+              name: todo-backend-config
+              key: gemini-model
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 90
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-backend
+  labels:
+    app: todo-backend
+    tier: backend
+spec:
+  type: ClusterIP
+  selector:
+    app: todo-backend
+    tier: backend
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    protocol: TCP
+  sessionAffinity: None

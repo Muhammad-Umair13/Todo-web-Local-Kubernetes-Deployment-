@@ -1,0 +1,24 @@
+apiVersion: v2
+name: todo-app
+description: A Helm chart for Phase IV Todo Application (Frontend + Backend)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - todo
+  - fastapi
+  - nextjs
+  - fullstack
+home: https://github.com/your-org/todo-app
+sources:
+  - https://github.com/your-org/todo-app
+maintainers:
+  - name: Phase IV Team
+    email: team@example.com
+dependencies:
+  - name: backend
+    version: "1.0.0"
+    repository: "file://./charts/backend"
+  - name: frontend
+    version: "1.0.0"
+    repository: "file://./charts/frontend"

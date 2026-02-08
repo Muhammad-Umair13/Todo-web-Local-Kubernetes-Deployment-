@@ -98,9 +98,11 @@ async def api_health_check() -> dict[str, str]:
 # Import and include routers
 from .routers import tasks
 from .auth.router import router as auth_router
+from .chatbot import chat_router  # Phase III: AI Chatbot
 
 app.include_router(tasks.router)
 app.include_router(auth_router)
+app.include_router(chat_router)  # Phase III: AI Chatbot endpoints
 
 
 __all__ = ["app"]

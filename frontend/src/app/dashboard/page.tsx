@@ -11,6 +11,7 @@ import { Alert } from "@/components/ui/Alert";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { api, Task } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { taskEvents } from "@/lib/task-events";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -52,6 +53,15 @@ export default function DashboardPage() {
       fetchTasks();
     }
   }, [user, fetchTasks]);
+
+  // Listen for task updates from chatbot
+  useEffect(() => {
+    const unsubscribe = taskEvents.subscribe(() => {
+      fetchTasks();
+    });
+
+    return () => unsubscribe();
+  }, [fetchTasks]);
 
   const filteredTasks = tasks.filter((task) => {
     if (filter === "active") return !task.completed;

@@ -11,6 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 # Import all models to register them with SQLModel metadata
 from models.task import Task  # noqa: F401
+# Note: Chatbot models will be handled by manual migrations
+# from chatbot.models import Conversation, Message  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

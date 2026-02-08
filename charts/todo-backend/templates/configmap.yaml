@@ -5,7 +5,21 @@ metadata:
   labels:
     {{- include "todo-backend.labels" . | nindent 4 }}
 data:
+  # Database configuration
   DATABASE_URL: {{ .Values.config.databaseUrl | quote }}
+
+  # Application settings
+  APP_NAME: {{ .Values.config.appName | quote }}
   ENVIRONMENT: {{ .Values.config.environment | quote }}
   LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+
+  # CORS configuration
   CORS_ORIGINS: {{ .Values.config.corsOrigins | quote }}
+
+  # JWT configuration (non-sensitive)
+  JWT_ALGORITHM: {{ .Values.config.jwtAlgorithm | quote }}
+  JWT_AUDIENCE: {{ .Values.config.jwtAudience | quote }}
+  JWT_ISSUER: {{ .Values.config.jwtIssuer | quote }}
+
+  # Gemini configuration (non-sensitive)
+  GEMINI_MODEL: {{ .Values.config.geminiModel | quote }}

@@ -44,6 +44,19 @@ class Settings(BaseSettings):
         description="Expected issuer claim in JWT tokens"
     )
 
+    # Gemini API configuration for AI chatbot
+    gemini_api_key: str = Field(
+        ...,
+        description="Google Gemini API key for AI chatbot",
+        alias="GEMINI_API_KEY"
+    )
+
+    gemini_model: str = Field(
+        default="gemini-2.0-flash",
+        description="Gemini model to use for chat responses",
+        alias="GEMINI_MODEL"
+    )
+
     # Application name for logging
     app_name: str = Field(
         default="todo-api",

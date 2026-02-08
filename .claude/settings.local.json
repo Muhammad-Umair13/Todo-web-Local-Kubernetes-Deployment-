@@ -32,7 +32,10 @@
       "Bash(kubectl apply:*)",
       "Bash(curl:*)",
       "Bash(kubectl describe:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git branch:*)",
+      "Bash(git remote add:*)",
+      "Bash(git push:*)"
     ]
   }
 }
